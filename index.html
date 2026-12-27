@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171026"><title>Nasi Ayam IP</title>
+<style>
+:root{--bg:#100c19;--panel:#211735;--panel2:#302147;--line:#594276;--accent:#b38aff;--text:#f6f1ff;--muted:#b9adc9;--danger:#ff8e9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#39235a,#100c19 60%);font-family:Arial,"PingFang SC",sans-serif;color:var(--text);min-height:100vh}
+header{max-width:1100px;margin:auto;padding:22px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand h1{margin:0;letter-spacing:2px;font-size:24px}.brand p{margin:5px 0 0;color:var(--muted);font-size:12px}
+button,.btn{background:var(--accent);color:#170e24;border:0;border-radius:12px;padding:11px 15px;font-weight:700;cursor:pointer}button.secondary{background:#3b2a50;color:var(--text);border:1px solid var(--line)}button.danger{background:#6b293a;color:white}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1100px;margin:auto;padding:0 20px 50px}.hero{padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,#2b1b40,#191225);margin-bottom:20px}.hero h2{margin:0 0 8px}.muted{color:var(--muted)}.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:18px 0}.tile{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:16px 10px;text-align:center}.tile b{display:block;font-size:25px;margin-bottom:6px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}.section-title h2{font-size:19px;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px;min-width:0}.card h3{font-size:15px;margin:3px 0 10px}.card video,.card img{width:100%;border-radius:12px;background:#050407;max-height:440px;object-fit:contain}.card p{font-size:13px;line-height:1.5;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hidden{display:none!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field input,.field textarea,.field select{width:100%;background:#120d1c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}.field textarea{min-height:80px}.status{font-size:13px;color:var(--muted);min-height:20px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#38284d;color:var(--text)}.tabs button.active{background:var(--accent);color:#170e24}.footer{text-align:center;color:#887c99;font-size:12px;padding:24px}
+dialog{background:#211735;color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(92vw,440px)}dialog::backdrop{background:#000b}dialog form{padding:12px}
+@media(max-width:600px){header{padding:18px 14px}.brand h1{font-size:20px}main{padding:0 14px 35px}.hero{padding:18px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="brand"><h1>NASI AYAM IP</h1><p>个人社区 · 影片与场所资讯</p></div><div class="row" style="flex:0;align-items:center"><span id="user-label" class="muted">访客</span><button id="auth-btn">登录 / 注册</button></div></header>
+<main>
+<section class="hero"><h2>欢迎来到 Nasi Ayam IP</h2><div class="muted">浏览影片、照片和最新消息。会员登录后可使用专属内容。</div></section>
+<nav class="nav">
+<div class="tile"><b>🎬</b>影片</div><div class="tile"><b>📷</b>照片</div><div class="tile"><b>📢</b>最新消息</div><div class="tile"><b>👤</b>个人资料</div><div class="tile"><b>⭐</b>会员专区</div><div class="tile"><b>📍</b>场所资讯</div>
+</nav>
+<section id="admin-panel" class="panel hidden">
+<div class="section-title"><h2>管理员后台</h2><span class="muted">内容管理</span></div>
+<div class="tabs"><button class="active" data-tab="video-form">上传影片</button><button data-tab="photo-form">上传照片</button><button data-tab="news-form">发布消息</button></div>
+<form id="video-form"><div class="row"><label class="field">影片标题<input name="title" required maxlength="120" placeholder="输入影片名称"></label><label class="field">影片文件（MP4）<input name="file" type="file" accept="video/mp4,video/*" required></label></div><label class="field">影片介绍<textarea name="description" placeholder="简单介绍影片"></textarea></label><label><input name="published" type="checkbox" checked> 上传后公开显示</label><div class="actions"><button>上传影片</button></div><p class="status" id="video-status"></p></form>
+<form id="photo-form" class="hidden"><div class="row"><label class="field">照片标题<input name="title" required></label><label class="field">照片文件<input name="file" type="file" accept="image/*" required></label></div><label class="field">照片介绍<textarea name="description"></textarea></label><div class="actions"><button>上传照片</button></div><p class="status" id="photo-status"></p></form>
+<form id="news-form" class="hidden"><label class="field">消息标题<input name="title" required></label><label class="field">消息内容<textarea name="body" required></textarea></label><div class="actions"><button>发布消息</button></div><p class="status" id="news-status"></p></form>
+</section>
+<section><div class="section-title"><h2>影片</h2><span class="muted" id="video-count">加载中…</span></div><div class="grid" id="videos"></div></section>
+<section><div class="section-title"><h2>照片</h2></div><div class="grid" id="photos"></div></section>
+<section><div class="section-title"><h2>最新消息</h2></div><div class="grid" id="news"></div></section>
+<section id="members" class="panel"><h2>会员专区</h2><p class="muted">登录会员可查看管理员开放的会员专属内容。会员权限由管理员管理。</p><div id="member-content" class="muted">请先登录会员账号。</div></section>
+<p id="global-status" class="status"></p>
+</main><div class="footer">Nasi Ayam IP · 官方社区网站</div>
+<dialog id="auth-dialog"><form id="auth-form"><h2>会员登录 / 注册</h2><label class="field">电邮<input name="email" type="email" required autocomplete="email"></label><label class="field">密码<input name="password" type="password" required minlength="8" autocomplete="current-password"></label><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="signup-btn">注册新账号</button><button type="button" class="secondary" id="close-dialog">关闭</button></div><p class="status" id="auth-status"></p></form></dialog>
+<script>
+(() => {
+const CONFIG={supabaseUrl:"https://iyuitdyvgeoyyvfkoejg.supabase.co",supabaseAnonKey:"sb_publishable_CFuinBtRmpdzSYtIXSIPIA_BTitnBXq"};
+const $=id=>document.getElementById(id);
+const ready=CONFIG.supabaseUrl.startsWith("https://")&&!CONFIG.supabaseAnonKey.includes("YOUR_");
+let db=null,user=null,profile=null;
+if(ready){db=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseAnonKey);init();}
+else{$("global-status").textContent="网站前端已准备好。完成 README 中的 Supabase 配置后，登录、云端上传及资料同步即可启用。";}
+async function init(){
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+  if(error) throw error;
+  user=session?.user||null;
+  await refreshProfile();updateAuth();await loadAll();
+  db.auth.onAuthStateChange((_event,session)=>{
+   user=session?.user||null;
+   // Defer async profile reads so they do not block Supabase's auth event lock.
+   Promise.resolve().then(async()=>{
+    await refreshProfile();
+    updateAuth();
+    await loadAll();
+   }).catch(err=>{
+    $("global-status").textContent="账号资料读取失败："+(err.message||err);
+   });
+  });
+ }catch(err){
+  $("video-count").textContent="连接失败";
+  $("videos").innerHTML='<p class="muted">无法读取影片，请检查 Supabase 数据库和读取权限。</p>';
+  $("global-status").textContent="Supabase 初始化失败："+(err.message||err);
+ }
+}
+async function refreshProfile(){
+ profile=null;
+ if(user){
+  const {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(error) throw new Error("读取会员资料失败："+error.message);
+  profile=data;
+ }
+}
+function updateAuth(){
+ $("user-label").textContent=user?(user.email+(profile?.role==="admin"?" · 管理员":" · 会员")):"访客";
+ $("auth-btn").textContent=user?"退出登录":"登录 / 注册";
+ $("admin-panel").classList.toggle("hidden",profile?.role!=="admin");
+ $("member-content").textContent=user?(profile?.role==="admin"?"管理员账号已登录。":"会员账号已登录。会员专属内容将显示在此处。"):"请先登录会员账号。";
+}
+$("auth-btn").onclick=async()=>{if(user){await db.auth.signOut();}else{$("auth-dialog").showModal();}};
+$("close-dialog").onclick=()=>$("auth-dialog").close();
+$("auth-form").onsubmit=async e=>{
+ e.preventDefault();
+ const f=new FormData(e.target);
+ const status=$("auth-status");
+ status.textContent="正在登录…";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:String(f.get("email")||"").trim(),
+   password:String(f.get("password")||"")
+  });
+  if(error) throw error;
+  if(!data?.session||!data?.user){
+   status.textContent="登录请求已完成，但没有取得登录会话。请检查邮箱是否已确认，然后再试。";
+   return;
+  }
+  user=data.user;
+  await refreshProfile();
+  updateAuth();
+  await loadAll();
+  $("auth-dialog").close();
+  status.textContent="登录成功："+(profile?.role==="admin"?"管理员":"会员");
+  if(!profile){
+   $("global-status").textContent="已登录，但找不到 profiles 会员资料。请在 Supabase 检查该邮箱对应的 profiles 记录。";
+  }
+ }catch(err){
+  status.textContent="登录失败："+(err.message||String(err));
+  $("global-status").textContent="登录/会员资料同步失败："+(err.message||String(err));
+ }
+};
+$("signup-btn").onclick=async()=>{const f=new FormData($("auth-form"));$("auth-status").textContent="正在注册…";const {error}=await db.auth.signUp({email:f.get("email"),password:f.get("password")});$("auth-status").textContent=error?error.message:"注册成功！请按电邮提示确认账号，然后登录。";};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["video-form","photo-form","news-form"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));});
+async function loadAll(){
+ if(!db)return;
+ $("global-status").textContent="正在同步网站内容…";
+ try{await Promise.all([loadMedia("videos","video","videos"),loadMedia("photos","photo","photos"),loadNews()]);$("global-status").textContent="";}
+ catch(err){$("global-status").textContent="内容读取失败："+(err.message||err);if($("video-count").textContent==="加载中…")$("video-count").textContent="读取失败";}
+}
+async function loadMedia(table,type,target){
+ const el=$(target);el.innerHTML='<p class="muted">正在读取…</p>';
+ const {data,error}=await db.from("media").select("*").eq("kind",type).eq("published",true).order("created_at",{ascending:false});
+ el.innerHTML="";if(error){el.textContent="读取失败："+error.message;if(type==="video")$("video-count").textContent="读取失败";return;}
+ if(type==="video")$("video-count").textContent=(data||[]).length+" 个视频";
+ for(const item of data||[]){const card=document.createElement("article");card.className="card";const title=document.createElement("h3");title.textContent=item.title;card.append(title);
+ const url=db.storage.from("media").getPublicUrl(item.storage_path).data.publicUrl;
+ if(type==="video"){const v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.src=url;card.append(v);}
+ else{const img=document.createElement("img");img.loading="lazy";img.src=url;img.alt=item.title;card.append(img);}
+ const p=document.createElement("p");p.textContent=item.description||"";card.append(p);
+ if(profile?.role==="admin"){const d=document.createElement("button");d.className="danger";d.textContent="删除";d.onclick=()=>deleteMedia(item);card.append(d);}
+ el.append(card);}
+ if(!data?.length)el.innerHTML='<p class="muted">目前还没有公开内容。</p>';
+}
+async function loadNews(){const {data,error}=await db.from("news").select("*").eq("published",true).order("created_at",{ascending:false});const el=$("news");el.innerHTML="";if(error){el.textContent=error.message;return;}for(const n of data||[]){const c=document.createElement("article");c.className="card";const h=document.createElement("h3");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.body;c.append(h,p);el.append(c);}if(!data?.length)el.innerHTML='<p class="muted">目前没有最新消息。</p>';}
+async function uploadFile(formId,kind,statusId){$(formId).onsubmit=async e=>{e.preventDefault();const status=$(statusId);if(!user){status.textContent="请先登录管理员账号。";return;}if(profile?.role!=="admin"){status.textContent="当前账号没有管理员权限，请确认 profiles.role 为 admin 后重新登录。";return;}const f=new FormData(e.target),file=f.get("file");if(!file||!file.size){status.textContent="请先选择文件。";return;}if(kind==="video"&&!file.type.startsWith("video/")){status.textContent="请选择视频文件。";return;}if(kind==="photo"&&!file.type.startsWith("image/")){status.textContent="请选择图片文件。";return;}status.textContent="正在上传，请保持页面开启…";const ext=(file.name.split(".").pop()||"bin").toLowerCase();const path=`${kind}/${crypto.randomUUID()}.${ext}`;const {error:upErr}=await db.storage.from("media").upload(path,file,{upsert:false,contentType:file.type,cacheControl:"3600"});if(upErr){status.textContent="上传失败："+upErr.message;return;}
+ const row={kind,title:f.get("title"),description:f.get("description")||"",storage_path:path,published:kind==="video"?f.get("published")==="on":true,uploaded_by:user.id};
+ const {error}=await db.from("media").insert(row);if(error){await db.storage.from("media").remove([path]);status.textContent="保存资料失败："+error.message;return;}
+ status.textContent="上传成功！";e.target.reset();await loadAll();};}
+uploadFile("video-form","video","video-status");uploadFile("photo-form","photo","photo-status");
+$("news-form").onsubmit=async e=>{e.preventDefault();if(profile?.role!=="admin")return;const f=new FormData(e.target);const {error}=await db.from("news").insert({title:f.get("title"),body:f.get("body"),published:true,created_by:user.id});$("news-status").textContent=error?error.message:"发布成功！";if(!error){e.target.reset();await loadNews();}};
+async function deleteMedia(item){if(!confirm("确定删除这项内容？"))return;await db.storage.from("media").remove([item.storage_path]);const {error}=await db.from("media").delete().eq("id",item.id);if(error)alert(error.message);await loadAll();}
+}
+)();
+</script></body></html>
